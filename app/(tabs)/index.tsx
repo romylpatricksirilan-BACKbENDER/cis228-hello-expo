@@ -14,8 +14,48 @@ import { HelloWave } from '@/components/hello-wave';
 import ParallaxScrollView from '@/components/parallax-scroll-view';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
+import { useColorScheme } from '@/hooks/use-color-scheme';
+
+/* ──────────────────────────────────────────────
+   Theme-aware palette
+   ────────────────────────────────────────────── */
+const palette = {
+  light: {
+    cardBg: 'rgba(108, 99, 255, 0.04)',
+    cardBorder: 'rgba(108, 99, 255, 0.10)',
+    inputBg: 'rgba(108, 99, 255, 0.05)',
+    inputBorder: 'rgba(108, 99, 255, 0.22)',
+    inputText: '#11181C',
+    surfaceBg: 'rgba(108, 99, 255, 0.07)',
+    surfaceBorder: 'rgba(108, 99, 255, 0.14)',
+    todoItemBg: 'rgba(108, 99, 255, 0.03)',
+    todoItemBorder: 'rgba(108, 99, 255, 0.08)',
+    previewText: '#2D2B55',
+    mutedText: '#687076',
+    divider: 'rgba(0, 0, 0, 0.06)',
+    placeholder: '#9BA1A6',
+  },
+  dark: {
+    cardBg: 'rgba(108, 99, 255, 0.08)',
+    cardBorder: 'rgba(108, 99, 255, 0.18)',
+    inputBg: 'rgba(255, 255, 255, 0.06)',
+    inputBorder: 'rgba(108, 99, 255, 0.30)',
+    inputText: '#ECEDEE',
+    surfaceBg: 'rgba(108, 99, 255, 0.12)',
+    surfaceBorder: 'rgba(108, 99, 255, 0.22)',
+    todoItemBg: 'rgba(255, 255, 255, 0.04)',
+    todoItemBorder: 'rgba(255, 255, 255, 0.08)',
+    previewText: '#D8D5FF',
+    mutedText: '#9BA1A6',
+    divider: 'rgba(255, 255, 255, 0.08)',
+    placeholder: '#687076',
+  },
+};
 
 export default function HomeScreen() {
+  const colorScheme = useColorScheme() ?? 'light';
+  const colors = palette[colorScheme];
+
   // Level 1 – Greeting state
   const [name, setName] = useState('');
 
@@ -55,6 +95,30 @@ export default function HomeScreen() {
     setTodos((prev) => prev.filter((_, i) => i !== index));
   };
 
+  /* ── Dynamic styles that respond to the theme ── */
+  const themed = {
+    card: {
+      backgroundColor: colors.cardBg,
+      borderColor: colors.cardBorder,
+    },
+    input: {
+      backgroundColor: colors.inputBg,
+      borderColor: colors.inputBorder,
+      color: colors.inputText,
+    },
+    surface: {
+      backgroundColor: colors.surfaceBg,
+      borderColor: colors.surfaceBorder,
+    },
+    todoItem: {
+      backgroundColor: colors.todoItemBg,
+      borderColor: colors.todoItemBorder,
+    },
+    divider: {
+      borderTopColor: colors.divider,
+    },
+  };
+
   return (
     <ParallaxScrollView
       headerBackgroundColor={{ light: '#6C63FF', dark: '#1D3D47' }}
@@ -74,13 +138,13 @@ export default function HomeScreen() {
       </ThemedView>
 
       <ThemedView style={styles.subtitleContainer}>
-        <ThemedText style={styles.subtitleText}>
+        <ThemedText style={[styles.subtitleText, { color: colors.mutedText }]}>
           Welcome to the interactive experience. Tell us who you are!
         </ThemedText>
       </ThemedView>
 
       {/* ── Image Card ── */}
-      <ThemedView style={styles.imageCard}>
+      <ThemedView style={[styles.imageCard, themed.card]}>
         <Image
           source={{
             uri: 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=600&q=80',
@@ -98,16 +162,16 @@ export default function HomeScreen() {
       {/* ═══════════════════════════════════════════
           LEVEL 1 — Greeting + Reset
          ═══════════════════════════════════════════ */}
-      <ThemedView style={styles.card}>
+      <View style={[styles.card, themed.card]}>
         <ThemedText style={styles.cardLabel}>GREETING</ThemedText>
         <ThemedText type="subtitle" style={styles.cardTitle}>
           What's your name?
         </ThemedText>
 
         <TextInput
-          style={styles.textInput}
+          style={[styles.textInput, themed.input]}
           placeholder="Type your name here…"
-          placeholderTextColor="#999"
+          placeholderTextColor={colors.placeholder}
           value={name}
           onChangeText={setName}
           autoCapitalize="words"
@@ -120,7 +184,7 @@ export default function HomeScreen() {
             onPress={handleGreet}
             activeOpacity={0.8}>
             <ThemedText style={styles.btnPrimaryText}>
-              {name.trim() ? `Say Hello` : 'Enter name'}
+              {name.trim() ? 'Say Hello' : 'Enter name'}
             </ThemedText>
           </TouchableOpacity>
 
@@ -137,30 +201,34 @@ export default function HomeScreen() {
 
         {/* Live preview */}
         {name.trim() ? (
-          <ThemedView style={styles.previewBanner}>
-            <ThemedText style={styles.previewText}>
+          <View style={[styles.previewBanner, themed.surface]}>
+            <ThemedText style={[styles.previewText, { color: colors.previewText }]}>
               Hello, {name.trim()}! 🎉
             </ThemedText>
-          </ThemedView>
+          </View>
         ) : null}
-      </ThemedView>
+      </View>
 
       {/* ═══════════════════════════════════════════
           LEVEL 2 — Counter
          ═══════════════════════════════════════════ */}
-      <ThemedView style={styles.card}>
+      <View style={[styles.card, themed.card]}>
         <ThemedText style={styles.cardLabel}>COUNTER</ThemedText>
         <ThemedText type="subtitle" style={styles.cardTitle}>
           Tap to count
         </ThemedText>
 
-        <View style={styles.counterDisplay}>
+        <View style={[styles.counterDisplay, themed.surface]}>
           <ThemedText style={styles.counterValue}>{count}</ThemedText>
         </View>
 
         <View style={styles.buttonRow}>
           <TouchableOpacity
-            style={[styles.counterBtn, styles.counterBtnDecrement, count === 0 && styles.btnDisabled]}
+            style={[
+              styles.counterBtn,
+              styles.counterBtnDecrement,
+              count === 0 && styles.btnDisabled,
+            ]}
             onPress={handleDecrement}
             activeOpacity={0.8}>
             <ThemedText style={styles.counterBtnText}>−</ThemedText>
@@ -182,12 +250,12 @@ export default function HomeScreen() {
             <ThemedText style={styles.counterResetText}>Reset to 0</ThemedText>
           </TouchableOpacity>
         )}
-      </ThemedView>
+      </View>
 
       {/* ═══════════════════════════════════════════
           LEVEL 3 — Mini To-Do List
          ═══════════════════════════════════════════ */}
-      <ThemedView style={styles.card}>
+      <View style={[styles.card, themed.card]}>
         <ThemedText style={styles.cardLabel}>TO-DO LIST</ThemedText>
         <ThemedText type="subtitle" style={styles.cardTitle}>
           Stay on track
@@ -195,9 +263,9 @@ export default function HomeScreen() {
 
         <View style={styles.todoInputRow}>
           <TextInput
-            style={[styles.textInput, styles.todoInput]}
+            style={[styles.textInput, styles.todoInput, themed.input]}
             placeholder="Add a new task…"
-            placeholderTextColor="#999"
+            placeholderTextColor={colors.placeholder}
             value={todoText}
             onChangeText={setTodoText}
             onSubmitEditing={handleAddTodo}
@@ -212,18 +280,18 @@ export default function HomeScreen() {
         </View>
 
         {todos.length === 0 ? (
-          <ThemedView style={styles.todoEmpty}>
-            <ThemedText style={styles.todoEmptyText}>
+          <View style={[styles.todoEmpty, themed.surface]}>
+            <ThemedText style={[styles.todoEmptyText, { color: colors.mutedText }]}>
               No tasks yet — add one above!
             </ThemedText>
-          </ThemedView>
+          </View>
         ) : (
           <ScrollView
             style={styles.todoList}
             nestedScrollEnabled
             showsVerticalScrollIndicator={false}>
             {todos.map((item, index) => (
-              <View key={`${item}-${index}`} style={styles.todoItem}>
+              <View key={`${item}-${index}`} style={[styles.todoItem, themed.todoItem]}>
                 <View style={styles.todoBullet} />
                 <ThemedText style={styles.todoItemText}>{item}</ThemedText>
                 <TouchableOpacity
@@ -242,14 +310,14 @@ export default function HomeScreen() {
             {todos.length} {todos.length === 1 ? 'task' : 'tasks'}
           </ThemedText>
         )}
-      </ThemedView>
+      </View>
 
       {/* ── Footer ── */}
-      <ThemedView style={styles.footerCard}>
+      <ThemedView style={[styles.footerCard, themed.divider]}>
         <ThemedText type="defaultSemiBold" style={styles.footerTitle}>
           About This App
         </ThemedText>
-        <ThemedText style={styles.footerText}>
+        <ThemedText style={[styles.footerText, { color: colors.mutedText }]}>
           This interactive demo showcases TextInput, Buttons, Images, Alerts, a
           Counter, and a To-Do list — all in a modern React Native + Expo app.
         </ThemedText>
@@ -259,12 +327,10 @@ export default function HomeScreen() {
 }
 
 /* ──────────────────────────────────────────────
-   Styles
+   Static styles (theme-neutral)
    ────────────────────────────────────────────── */
 const ACCENT = '#6C63FF';
 const ACCENT_LIGHT = '#B0ADFF';
-const ACCENT_BG = '#F0EEFF';
-const ACCENT_BORDER = '#D8D5FF';
 const RADIUS = 14;
 
 const styles = StyleSheet.create({
@@ -281,7 +347,6 @@ const styles = StyleSheet.create({
   subtitleText: {
     fontSize: 16,
     lineHeight: 24,
-    opacity: 0.7,
   },
 
   /* ── Header image ── */
@@ -298,11 +363,7 @@ const styles = StyleSheet.create({
     borderRadius: RADIUS + 2,
     overflow: 'hidden',
     marginBottom: 24,
-    elevation: 4,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.12,
-    shadowRadius: 10,
+    borderWidth: 1,
   },
   cardImage: {
     width: '100%',
@@ -319,17 +380,10 @@ const styles = StyleSheet.create({
 
   /* ── Generic card ── */
   card: {
-    backgroundColor: '#FAFAFE',
     borderRadius: RADIUS + 2,
     padding: 20,
     marginBottom: 20,
     borderWidth: 1,
-    borderColor: '#EDEDF0',
-    elevation: 2,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.06,
-    shadowRadius: 6,
   },
   cardLabel: {
     fontSize: 11,
@@ -345,13 +399,10 @@ const styles = StyleSheet.create({
   /* ── Text input ── */
   textInput: {
     borderWidth: 1.5,
-    borderColor: ACCENT_BORDER,
     borderRadius: RADIUS,
     paddingHorizontal: 16,
     paddingVertical: 14,
     fontSize: 16,
-    backgroundColor: '#F8F7FF',
-    color: '#11181C',
   },
 
   /* ── Button row ── */
@@ -404,30 +455,25 @@ const styles = StyleSheet.create({
   /* ── Live preview ── */
   previewBanner: {
     marginTop: 16,
-    backgroundColor: ACCENT_BG,
     borderRadius: RADIUS,
     paddingVertical: 14,
     paddingHorizontal: 18,
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: ACCENT_BORDER,
   },
   previewText: {
     fontSize: 18,
     fontWeight: '600',
-    color: '#2D2B55',
   },
 
   /* ── Counter ── */
   counterDisplay: {
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: ACCENT_BG,
     borderRadius: RADIUS,
     paddingVertical: 24,
     marginBottom: 4,
     borderWidth: 1,
-    borderColor: ACCENT_BORDER,
   },
   counterValue: {
     fontSize: 56,
@@ -502,18 +548,11 @@ const styles = StyleSheet.create({
   todoItem: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#fff',
     borderRadius: RADIUS - 2,
     paddingVertical: 12,
     paddingHorizontal: 14,
     marginBottom: 8,
     borderWidth: 1,
-    borderColor: '#EDEDF0',
-    elevation: 1,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.04,
-    shadowRadius: 3,
   },
   todoBullet: {
     width: 8,
@@ -525,7 +564,6 @@ const styles = StyleSheet.create({
   todoItemText: {
     flex: 1,
     fontSize: 15,
-    color: '#2D2B55',
   },
   todoRemove: {
     fontSize: 14,
@@ -537,14 +575,11 @@ const styles = StyleSheet.create({
     marginTop: 16,
     alignItems: 'center',
     paddingVertical: 24,
-    backgroundColor: ACCENT_BG,
     borderRadius: RADIUS,
     borderWidth: 1,
-    borderColor: ACCENT_BORDER,
   },
   todoEmptyText: {
     fontSize: 14,
-    color: '#999',
   },
   todoCount: {
     marginTop: 8,
@@ -558,7 +593,6 @@ const styles = StyleSheet.create({
   /* ── Footer ── */
   footerCard: {
     borderTopWidth: 1,
-    borderTopColor: '#E5E5E5',
     paddingTop: 20,
     gap: 8,
     marginBottom: 16,
@@ -569,6 +603,5 @@ const styles = StyleSheet.create({
   footerText: {
     fontSize: 14,
     lineHeight: 22,
-    opacity: 0.6,
   },
 });
