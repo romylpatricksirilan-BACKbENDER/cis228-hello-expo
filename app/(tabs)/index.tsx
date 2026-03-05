@@ -3,9 +3,11 @@ import { useState } from 'react';
 import {
   Alert,
   Platform,
+  ScrollView,
   StyleSheet,
   TextInput,
   TouchableOpacity,
+  View,
 } from 'react-native';
 
 import { HelloWave } from '@/components/hello-wave';
@@ -14,7 +16,17 @@ import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 
 export default function HomeScreen() {
+  // Level 1 – Greeting state
   const [name, setName] = useState('');
+
+  // Level 2 – Counter state
+  const [count, setCount] = useState(0);
+
+  // Level 3 – To-Do state
+  const [todoText, setTodoText] = useState('');
+  const [todos, setTodos] = useState<string[]>([]);
+
+  // --- Handlers ---
 
   const handleGreet = () => {
     const greeting = name.trim()
@@ -28,17 +40,34 @@ export default function HomeScreen() {
     }
   };
 
+  const handleReset = () => setName('');
+
+  const handleIncrement = () => setCount((prev) => prev + 1);
+  const handleDecrement = () => setCount((prev) => Math.max(0, prev - 1));
+
+  const handleAddTodo = () => {
+    if (!todoText.trim()) return;
+    setTodos((prev) => [...prev, todoText.trim()]);
+    setTodoText('');
+  };
+
+  const handleRemoveTodo = (index: number) => {
+    setTodos((prev) => prev.filter((_, i) => i !== index));
+  };
+
   return (
     <ParallaxScrollView
       headerBackgroundColor={{ light: '#6C63FF', dark: '#1D3D47' }}
       headerImage={
         <Image
-          source={{ uri: 'https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=800&q=80' }}
+          source={{
+            uri: 'https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=800&q=80',
+          }}
           style={styles.headerImage}
           contentFit="cover"
         />
       }>
-      {/* Greeting Section */}
+      {/* ── Hero ── */}
       <ThemedView style={styles.titleContainer}>
         <ThemedText type="title">Hey there!</ThemedText>
         <HelloWave />
@@ -50,10 +79,12 @@ export default function HomeScreen() {
         </ThemedText>
       </ThemedView>
 
-      {/* Logo / Image Section */}
+      {/* ── Image Card ── */}
       <ThemedView style={styles.imageCard}>
         <Image
-          source={{ uri: 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=600&q=80' }}
+          source={{
+            uri: 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=600&q=80',
+          }}
           style={styles.cardImage}
           contentFit="cover"
         />
@@ -64,60 +95,180 @@ export default function HomeScreen() {
         </ThemedView>
       </ThemedView>
 
-      {/* Input Section */}
-      <ThemedView style={styles.inputSection}>
-        <ThemedText type="subtitle" style={styles.sectionTitle}>
+      {/* ═══════════════════════════════════════════
+          LEVEL 1 — Greeting + Reset
+         ═══════════════════════════════════════════ */}
+      <ThemedView style={styles.card}>
+        <ThemedText style={styles.cardLabel}>GREETING</ThemedText>
+        <ThemedText type="subtitle" style={styles.cardTitle}>
           What's your name?
         </ThemedText>
+
         <TextInput
           style={styles.textInput}
-          placeholder="Type your name here..."
+          placeholder="Type your name here…"
           placeholderTextColor="#999"
           value={name}
           onChangeText={setName}
           autoCapitalize="words"
           autoCorrect={false}
         />
+
+        <View style={styles.buttonRow}>
+          <TouchableOpacity
+            style={[styles.btnPrimary, !name.trim() && styles.btnDisabled]}
+            onPress={handleGreet}
+            activeOpacity={0.8}>
+            <ThemedText style={styles.btnPrimaryText}>
+              {name.trim() ? `Say Hello` : 'Enter name'}
+            </ThemedText>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={[styles.btnOutline, !name.trim() && styles.btnOutlineDisabled]}
+            onPress={handleReset}
+            activeOpacity={0.8}>
+            <ThemedText
+              style={[styles.btnOutlineText, !name.trim() && styles.btnOutlineTextDisabled]}>
+              Reset
+            </ThemedText>
+          </TouchableOpacity>
+        </View>
+
+        {/* Live preview */}
+        {name.trim() ? (
+          <ThemedView style={styles.previewBanner}>
+            <ThemedText style={styles.previewText}>
+              Hello, {name.trim()}! 🎉
+            </ThemedText>
+          </ThemedView>
+        ) : null}
       </ThemedView>
 
-      {/* Button Section */}
-      <TouchableOpacity
-        style={[styles.button, !name.trim() && styles.buttonDisabled]}
-        onPress={handleGreet}
-        activeOpacity={0.8}>
-        <ThemedText style={styles.buttonText}>
-          {name.trim() ? `Say Hello to ${name.trim()}` : 'Enter your name above'}
+      {/* ═══════════════════════════════════════════
+          LEVEL 2 — Counter
+         ═══════════════════════════════════════════ */}
+      <ThemedView style={styles.card}>
+        <ThemedText style={styles.cardLabel}>COUNTER</ThemedText>
+        <ThemedText type="subtitle" style={styles.cardTitle}>
+          Tap to count
         </ThemedText>
-      </TouchableOpacity>
 
-      {/* Live Preview */}
-      {name.trim() ? (
-        <ThemedView style={styles.previewCard}>
-          <ThemedText style={styles.previewLabel}>Live Preview</ThemedText>
-          <ThemedText type="title" style={styles.previewGreeting}>
-            Hello, {name.trim()}! 🎉
-          </ThemedText>
-          <ThemedText style={styles.previewSubtext}>
-            Press the button above to get a proper greeting!
-          </ThemedText>
-        </ThemedView>
-      ) : null}
+        <View style={styles.counterDisplay}>
+          <ThemedText style={styles.counterValue}>{count}</ThemedText>
+        </View>
 
-      {/* Footer Info */}
+        <View style={styles.buttonRow}>
+          <TouchableOpacity
+            style={[styles.counterBtn, styles.counterBtnDecrement, count === 0 && styles.btnDisabled]}
+            onPress={handleDecrement}
+            activeOpacity={0.8}>
+            <ThemedText style={styles.counterBtnText}>−</ThemedText>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={[styles.counterBtn, styles.counterBtnIncrement]}
+            onPress={handleIncrement}
+            activeOpacity={0.8}>
+            <ThemedText style={styles.counterBtnText}>+</ThemedText>
+          </TouchableOpacity>
+        </View>
+
+        {count > 0 && (
+          <TouchableOpacity
+            onPress={() => setCount(0)}
+            activeOpacity={0.7}
+            style={styles.counterResetLink}>
+            <ThemedText style={styles.counterResetText}>Reset to 0</ThemedText>
+          </TouchableOpacity>
+        )}
+      </ThemedView>
+
+      {/* ═══════════════════════════════════════════
+          LEVEL 3 — Mini To-Do List
+         ═══════════════════════════════════════════ */}
+      <ThemedView style={styles.card}>
+        <ThemedText style={styles.cardLabel}>TO-DO LIST</ThemedText>
+        <ThemedText type="subtitle" style={styles.cardTitle}>
+          Stay on track
+        </ThemedText>
+
+        <View style={styles.todoInputRow}>
+          <TextInput
+            style={[styles.textInput, styles.todoInput]}
+            placeholder="Add a new task…"
+            placeholderTextColor="#999"
+            value={todoText}
+            onChangeText={setTodoText}
+            onSubmitEditing={handleAddTodo}
+            returnKeyType="done"
+          />
+          <TouchableOpacity
+            style={[styles.todoAddBtn, !todoText.trim() && styles.btnDisabled]}
+            onPress={handleAddTodo}
+            activeOpacity={0.8}>
+            <ThemedText style={styles.todoAddBtnText}>Add</ThemedText>
+          </TouchableOpacity>
+        </View>
+
+        {todos.length === 0 ? (
+          <ThemedView style={styles.todoEmpty}>
+            <ThemedText style={styles.todoEmptyText}>
+              No tasks yet — add one above!
+            </ThemedText>
+          </ThemedView>
+        ) : (
+          <ScrollView
+            style={styles.todoList}
+            nestedScrollEnabled
+            showsVerticalScrollIndicator={false}>
+            {todos.map((item, index) => (
+              <View key={`${item}-${index}`} style={styles.todoItem}>
+                <View style={styles.todoBullet} />
+                <ThemedText style={styles.todoItemText}>{item}</ThemedText>
+                <TouchableOpacity
+                  onPress={() => handleRemoveTodo(index)}
+                  hitSlop={8}
+                  activeOpacity={0.6}>
+                  <ThemedText style={styles.todoRemove}>✕</ThemedText>
+                </TouchableOpacity>
+              </View>
+            ))}
+          </ScrollView>
+        )}
+
+        {todos.length > 0 && (
+          <ThemedText style={styles.todoCount}>
+            {todos.length} {todos.length === 1 ? 'task' : 'tasks'}
+          </ThemedText>
+        )}
+      </ThemedView>
+
+      {/* ── Footer ── */}
       <ThemedView style={styles.footerCard}>
         <ThemedText type="defaultSemiBold" style={styles.footerTitle}>
           About This App
         </ThemedText>
         <ThemedText style={styles.footerText}>
-          This interactive demo showcases TextInput, Buttons, Images, and Alerts
-          in a modern React Native + Expo app.
+          This interactive demo showcases TextInput, Buttons, Images, Alerts, a
+          Counter, and a To-Do list — all in a modern React Native + Expo app.
         </ThemedText>
       </ThemedView>
     </ParallaxScrollView>
   );
 }
 
+/* ──────────────────────────────────────────────
+   Styles
+   ────────────────────────────────────────────── */
+const ACCENT = '#6C63FF';
+const ACCENT_LIGHT = '#B0ADFF';
+const ACCENT_BG = '#F0EEFF';
+const ACCENT_BORDER = '#D8D5FF';
+const RADIUS = 14;
+
 const styles = StyleSheet.create({
+  /* ── Layout ── */
   titleContainer: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -132,6 +283,8 @@ const styles = StyleSheet.create({
     lineHeight: 24,
     opacity: 0.7,
   },
+
+  /* ── Header image ── */
   headerImage: {
     width: '100%',
     height: '100%',
@@ -139,15 +292,17 @@ const styles = StyleSheet.create({
     top: 0,
     left: 0,
   },
+
+  /* ── Image card ── */
   imageCard: {
-    borderRadius: 16,
+    borderRadius: RADIUS + 2,
     overflow: 'hidden',
     marginBottom: 24,
     elevation: 4,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.15,
-    shadowRadius: 8,
+    shadowOpacity: 0.12,
+    shadowRadius: 10,
   },
   cardImage: {
     width: '100%',
@@ -159,74 +314,248 @@ const styles = StyleSheet.create({
   },
   imageCaption: {
     fontSize: 14,
-    opacity: 0.8,
+    opacity: 0.75,
   },
-  inputSection: {
-    marginBottom: 16,
-    gap: 10,
+
+  /* ── Generic card ── */
+  card: {
+    backgroundColor: '#FAFAFE',
+    borderRadius: RADIUS + 2,
+    padding: 20,
+    marginBottom: 20,
+    borderWidth: 1,
+    borderColor: '#EDEDF0',
+    elevation: 2,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.06,
+    shadowRadius: 6,
   },
-  sectionTitle: {
+  cardLabel: {
+    fontSize: 11,
+    fontWeight: '700',
+    letterSpacing: 1.4,
+    color: ACCENT,
     marginBottom: 4,
   },
+  cardTitle: {
+    marginBottom: 14,
+  },
+
+  /* ── Text input ── */
   textInput: {
     borderWidth: 1.5,
-    borderColor: '#6C63FF',
-    borderRadius: 12,
+    borderColor: ACCENT_BORDER,
+    borderRadius: RADIUS,
     paddingHorizontal: 16,
     paddingVertical: 14,
     fontSize: 16,
     backgroundColor: '#F8F7FF',
     color: '#11181C',
   },
-  button: {
-    backgroundColor: '#6C63FF',
-    paddingVertical: 16,
-    borderRadius: 12,
+
+  /* ── Button row ── */
+  buttonRow: {
+    flexDirection: 'row',
+    gap: 10,
+    marginTop: 14,
+  },
+  btnPrimary: {
+    flex: 1,
+    backgroundColor: ACCENT,
+    paddingVertical: 14,
+    borderRadius: RADIUS,
     alignItems: 'center',
-    marginBottom: 20,
     elevation: 3,
-    shadowColor: '#6C63FF',
+    shadowColor: ACCENT,
     shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
+    shadowOpacity: 0.25,
     shadowRadius: 8,
   },
-  buttonDisabled: {
-    backgroundColor: '#B0ADFF',
-  },
-  buttonText: {
-    color: '#FFFFFF',
-    fontSize: 16,
+  btnPrimaryText: {
+    color: '#fff',
+    fontSize: 15,
     fontWeight: '700',
     letterSpacing: 0.3,
   },
-  previewCard: {
-    backgroundColor: '#F0EEFF',
-    borderRadius: 16,
-    padding: 20,
-    marginBottom: 20,
-    borderWidth: 1,
-    borderColor: '#D8D5FF',
+  btnOutline: {
+    paddingVertical: 14,
+    paddingHorizontal: 24,
+    borderRadius: RADIUS,
+    borderWidth: 1.5,
+    borderColor: ACCENT,
     alignItems: 'center',
   },
-  previewLabel: {
+  btnOutlineText: {
+    color: ACCENT,
+    fontSize: 15,
+    fontWeight: '700',
+  },
+  btnOutlineDisabled: {
+    borderColor: ACCENT_LIGHT,
+  },
+  btnOutlineTextDisabled: {
+    color: ACCENT_LIGHT,
+  },
+  btnDisabled: {
+    opacity: 0.5,
+  },
+
+  /* ── Live preview ── */
+  previewBanner: {
+    marginTop: 16,
+    backgroundColor: ACCENT_BG,
+    borderRadius: RADIUS,
+    paddingVertical: 14,
+    paddingHorizontal: 18,
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: ACCENT_BORDER,
+  },
+  previewText: {
+    fontSize: 18,
+    fontWeight: '600',
+    color: '#2D2B55',
+  },
+
+  /* ── Counter ── */
+  counterDisplay: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: ACCENT_BG,
+    borderRadius: RADIUS,
+    paddingVertical: 24,
+    marginBottom: 4,
+    borderWidth: 1,
+    borderColor: ACCENT_BORDER,
+  },
+  counterValue: {
+    fontSize: 56,
+    fontWeight: '800',
+    color: ACCENT,
+    lineHeight: 64,
+  },
+  counterBtn: {
+    flex: 1,
+    paddingVertical: 14,
+    borderRadius: RADIUS,
+    alignItems: 'center',
+    elevation: 2,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+  },
+  counterBtnDecrement: {
+    backgroundColor: '#FF6B6B',
+  },
+  counterBtnIncrement: {
+    backgroundColor: '#51CF66',
+  },
+  counterBtnText: {
+    color: '#fff',
+    fontSize: 24,
+    fontWeight: '800',
+    lineHeight: 28,
+  },
+  counterResetLink: {
+    alignSelf: 'center',
+    marginTop: 12,
+  },
+  counterResetText: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: ACCENT,
+    textDecorationLine: 'underline',
+  },
+
+  /* ── To-Do ── */
+  todoInputRow: {
+    flexDirection: 'row',
+    gap: 10,
+    alignItems: 'stretch',
+  },
+  todoInput: {
+    flex: 1,
+  },
+  todoAddBtn: {
+    backgroundColor: ACCENT,
+    borderRadius: RADIUS,
+    paddingHorizontal: 20,
+    justifyContent: 'center',
+    alignItems: 'center',
+    elevation: 2,
+    shadowColor: ACCENT,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.2,
+    shadowRadius: 4,
+  },
+  todoAddBtnText: {
+    color: '#fff',
+    fontSize: 15,
+    fontWeight: '700',
+  },
+  todoList: {
+    marginTop: 16,
+    maxHeight: 260,
+  },
+  todoItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#fff',
+    borderRadius: RADIUS - 2,
+    paddingVertical: 12,
+    paddingHorizontal: 14,
+    marginBottom: 8,
+    borderWidth: 1,
+    borderColor: '#EDEDF0',
+    elevation: 1,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.04,
+    shadowRadius: 3,
+  },
+  todoBullet: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: ACCENT,
+    marginRight: 12,
+  },
+  todoItemText: {
+    flex: 1,
+    fontSize: 15,
+    color: '#2D2B55',
+  },
+  todoRemove: {
+    fontSize: 14,
+    color: '#FF6B6B',
+    fontWeight: '700',
+    paddingLeft: 10,
+  },
+  todoEmpty: {
+    marginTop: 16,
+    alignItems: 'center',
+    paddingVertical: 24,
+    backgroundColor: ACCENT_BG,
+    borderRadius: RADIUS,
+    borderWidth: 1,
+    borderColor: ACCENT_BORDER,
+  },
+  todoEmptyText: {
+    fontSize: 14,
+    color: '#999',
+  },
+  todoCount: {
+    marginTop: 8,
     fontSize: 12,
     fontWeight: '600',
-    textTransform: 'uppercase',
-    letterSpacing: 1.2,
-    color: '#6C63FF',
-    marginBottom: 8,
+    color: ACCENT,
+    textAlign: 'right',
+    letterSpacing: 0.4,
   },
-  previewGreeting: {
-    textAlign: 'center',
-    color: '#2D2B55',
-    marginBottom: 4,
-  },
-  previewSubtext: {
-    fontSize: 14,
-    opacity: 0.6,
-    textAlign: 'center',
-    color: '#2D2B55',
-  },
+
+  /* ── Footer ── */
   footerCard: {
     borderTopWidth: 1,
     borderTopColor: '#E5E5E5',
